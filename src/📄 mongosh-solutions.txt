@@ -1,0 +1,175 @@
+question 1
+db.createCollection("books", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["title"],
+      properties: {
+        title: {
+          bsonType: "string",
+          minLength: 1,
+          description: "title must be a non-empty string"
+        }
+      }
+    }
+  }
+})
+
+question 2
+use libraryDB
+
+// Implicit collection creation
+db.authors.insertOne({
+  name: "Taha Hussein",
+  country: "Egypt"
+})
+
+show collections
+
+question 3
+use libraryDB
+
+db.createCollection("logs", {
+  capped: true,
+  size: 1024 * 1024
+})
+
+db.logs.isCapped()
+
+
+question 4
+use library;  
+
+db.books.createIndex({ title: 1 });
+
+question 5
+use libraryDB
+
+db.books.insertOne({
+  title: "Clean Code"
+})
+
+question 6 
+use libraryDB
+
+db.books.insertMany([
+  { title: "Clean Code" },
+  { title: "Refactoring" },
+  { title: "Design Patterns" }
+])
+
+question 7
+use libraryDB
+
+db.logs.insertOne({
+  message: "User logged in",
+  level: "info",
+  createdAt: new Date()
+})
+
+question 8
+use libraryDB
+
+db.books.updateOne(
+  { title: "Future" },
+  { $set: { year: 2022 } }
+)
+
+question 9
+use libraryDB
+
+db.books.findOne({ title: "Brave New World" })
+
+
+question 10
+use libraryDB
+
+db.books.find({
+  year: {
+    $gte: 1990,
+    $lte: 2010
+  }
+})
+question 11
+use libraryDB
+
+db.books.find({
+  genre: "Science Fiction"
+})
+question 12
+use libraryDB
+
+db.books
+  .find({})
+  .sort({ year: -1 })
+  .skip(2)
+  .limit(3)
+question 13
+use libraryDB
+
+db.books.find({
+  year: { $type: "int" }
+})
+question 14
+use libraryDB
+
+db.books.find({
+  genres: { $nin: ["Horror", "Science Fiction"] }
+})
+question 15
+db.books.deleteMany({
+  year: { $lt: 2000 }
+})
+question 16
+db.books.aggregate([
+  {
+    $match: {
+      year: { $gt: 2000 }
+    }
+  },
+  {
+    $sort: {
+      year: -1
+    }
+  }
+])
+question 17
+db.books.aggregate([
+  {
+    $match: {
+      year: { $gt: 2000 }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      title: 1,
+      author: 1,
+      year: 1
+    }
+  }
+])
+question 18
+db.books.aggregate([
+  {
+    $unwind: "$genres"
+  },
+  {
+    $project: {
+      _id: 0,
+      title: 1,
+      genre: "$genres"
+    }
+  }
+])
+question 19
+db.books.aggregate([
+  {
+    $lookup: {
+      from: "logs",
+      localField: "title",
+      foreignField: "bookTitle",
+      as: "logs"
+    }
+  }
+])
